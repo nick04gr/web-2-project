@@ -11,10 +11,10 @@ completes. See `docs/REQUIREMENTS.md` for *why* each step matters and
       env config.
 - [x] **4. Auth** — register/login/me, JWT, bcrypt, `requireAuth`/`requireRole`
       middleware, guest-friendly `attachUserIfPresent`.
-- [ ] **5. Venues & Categories CRUD** — mostly admin-managed; needed before
+- [x] **5. Venues & Categories CRUD** — mostly admin-managed; needed before
       Events since events reference them. Simple model/controller/routes,
       same pattern as auth.
-- [ ] **6. Events CRUD** — public GET (with search/filter: keyword, category,
+- [x] **6. Events CRUD** — public GET (with search/filter: keyword, category,
       date, venue, availability); organizer-only create/edit/delete on their
       own events (`organizer_id === req.user.id`); admin can touch any event.
 - [ ] **7. Bookings** — create booking (auth required), capacity check must be
@@ -36,5 +36,4 @@ completes. See `docs/REQUIREMENTS.md` for *why* each step matters and
 
 ## Current focus
 
-Step 5 (Venues & Categories CRUD), then Step 6 (Events CRUD). Bookings (7)
-depend on Events existing.
+Step 7 (Bookings) — the race-condition-safe capacity check.

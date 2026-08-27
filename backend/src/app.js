@@ -2,6 +2,9 @@ const express = require('express');
 const cors = require('cors');
 const { attachUserIfPresent } = require('./middleware/auth');
 const authRoutes = require('./routes/authRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+const venueRoutes = require('./routes/venueRoutes');
+const eventRoutes = require('./routes/eventRoutes');
 
 const app = express();
 
@@ -12,11 +15,11 @@ app.use(attachUserIfPresent); // populates req.user when a valid token is sent
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/venues', venueRoutes);
+app.use('/api/events', eventRoutes);
 
 // Future routes will mount here:
-// app.use('/api/events', eventRoutes);
-// app.use('/api/venues', venueRoutes);
-// app.use('/api/categories', categoryRoutes);
 // app.use('/api/bookings', bookingRoutes);
 // app.use('/api/users', userRoutes);
 
