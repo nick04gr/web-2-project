@@ -1,37 +1,44 @@
 const pool = require('../config/db');
 
-// Joins in category/venue names for display, and computes how many seats
-// are left by subtracting active bookings from max_seats. Bookings don't
-// exist yet (Step 7), but the LEFT JOIN + COALESCE means this works fine
-// with zero bookings too (seats_remaining just equals max_seats).
+// Joins in category/venue names for display. seats_remaining comes from
+// events.seats_booked — a running counter kept in sync by the booking flow
+// (see schema.sql), not a live SUM over bookings — because that counter is
+// also what makes the booking capacity check atomic (Step 7).
 const BASE_SELECT = `
   SELECT
     e.id, e.organizer_id, e.category_id, e.venue_id,
     e.title, e.short_description, e.description,
-    e.start_datetime, e.end_datetime, e.max_seats, e.image_url,
-    e.status, e.created_at,
+    e.start_datetime, e.end_datetime, e.max_seats, e.seats_booked,
+    (e.max_seats - e.seats_booked) AS seats_remaining,
+    e.image_url, e.status, e.created_at,
     c.name AS category_name,
     v.name AS venue_name, v.city AS venue_city,
-    (e.max_seats - COALESCE(SUM(b.seats_booked), 0))::int AS seats_remaining
+    u.full_name AS organizer_name, u.email AS organizer_email
   FROM events e
   LEFT JOIN categories c ON c.id = e.category_id
   LEFT JOIN venues v ON v.id = e.venue_id
-  LEFT JOIN bookings b ON b.event_id = e.id AND b.status = 'active'
+  LEFT JOIN users u ON u.id = e.organizer_id
 `;
-const GROUP_BY = ` GROUP BY e.id, c.name, v.name, v.city `;
 
 const EventModel = {
   async findAll(filters = {}) {
     const { keyword, categoryId, venueId, dateFrom, dateTo, availableOnly, status, organizerId } = filters;
 
-    const conditions = [];
+    // Always-true base condition so the WHERE clause is never empty --
+    // otherwise "status: all" with no other filters (e.g. the admin
+    // dashboard's plain event list) leaves conditions.length === 0 and
+    // produces invalid SQL ("WHERE  ORDER BY ...").
+    const conditions = ['1=1'];
     const params = [];
 
     // Default to 'active' events for general browsing so guests don't see
-    // cancelled/completed events unless a status is explicitly requested
-    // (e.g. an organizer checking their own dashboard).
-    conditions.push(`e.status = $${params.length + 1}`);
-    params.push(status || 'active');
+    // cancelled/completed events unless a status is explicitly requested.
+    // status=all skips the filter entirely -- used by an organizer's/admin's
+    // dashboard, which needs to see events in every status, not just active.
+    if (status !== 'all') {
+      conditions.push(`e.status = $${params.length + 1}`);
+      params.push(status || 'active');
+    }
 
     if (keyword) {
       conditions.push(
@@ -60,18 +67,18 @@ const EventModel = {
       params.push(organizerId);
     }
 
-    let sql = `${BASE_SELECT} WHERE ${conditions.join(' AND ')} ${GROUP_BY}`;
     if (availableOnly) {
-      sql += ` HAVING (e.max_seats - COALESCE(SUM(b.seats_booked), 0)) > 0`;
+      conditions.push(`e.max_seats - e.seats_booked > 0`);
     }
-    sql += ` ORDER BY e.start_datetime ASC`;
+
+    const sql = `${BASE_SELECT} WHERE ${conditions.join(' AND ')} ORDER BY e.start_datetime ASC`;
 
     const result = await pool.query(sql, params);
     return result.rows;
   },
 
   async findById(id) {
-    const sql = `${BASE_SELECT} WHERE e.id = $1 ${GROUP_BY}`;
+    const sql = `${BASE_SELECT} WHERE e.id = $1`;
     const result = await pool.query(sql, [id]);
     return result.rows[0];
   },

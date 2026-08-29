@@ -43,10 +43,18 @@ CREATE TABLE events (
     start_datetime TIMESTAMP NOT NULL,
     end_datetime TIMESTAMP NOT NULL,
     max_seats INTEGER NOT NULL CHECK (max_seats > 0),
+    -- Running counter of seats booked, kept in sync by the booking flow
+    -- (incremented on create, decremented on cancel). Stored on the event
+    -- row itself, not derived from summing bookings, because a single
+    -- UPDATE on this column is what makes the capacity check atomic:
+    -- Postgres locks the row for the duration of the UPDATE, so two
+    -- simultaneous booking attempts serialize instead of both succeeding.
+    seats_booked INTEGER NOT NULL DEFAULT 0 CHECK (seats_booked >= 0),
     image_url VARCHAR(500),
     status event_status NOT NULL DEFAULT 'active',
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    CHECK (end_datetime > start_datetime)
+    CHECK (end_datetime > start_datetime),
+    CHECK (seats_booked <= max_seats)
 );
 
 CREATE TABLE bookings (

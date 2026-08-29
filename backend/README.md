@@ -1,6 +1,7 @@
 # Event Booking App — Backend
 
-Node.js + Express + PostgreSQL API.
+Node.js + Express + PostgreSQL API. See `../docs/ARCHITECTURE.md` for how
+the layers fit together, and `../docs/REQUIREMENTS.md` for the spec.
 
 ## Setup
 
@@ -8,13 +9,18 @@ Node.js + Express + PostgreSQL API.
    ```
    npm install
    ```
-2. Copy `.env.example` to `.env` and fill in your PostgreSQL credentials and a JWT secret:
+2. Get a PostgreSQL database running — either:
+   - **Native install**: create a database yourself (`CREATE DATABASE event_booking;`
+     via `psql` or a GUI), or
+   - **Docker** (no local Postgres install needed):
+     ```
+     docker run -d --name web2-postgres -e POSTGRES_PASSWORD=devpassword -e POSTGRES_DB=event_booking -p 5432:5432 postgres:16-alpine
+     ```
+3. Copy `.env.example` to `.env` and fill in your PostgreSQL credentials and
+   a JWT secret (if you used the Docker command above, `PGPASSWORD` is
+   `devpassword` and the other defaults already match):
    ```
    cp .env.example .env
-   ```
-3. Create the database in PostgreSQL (e.g. via `psql` or a GUI):
-   ```sql
-   CREATE DATABASE event_booking;
    ```
 4. Initialize the schema:
    ```
@@ -42,10 +48,62 @@ src/
   server.js              Entry point
 ```
 
-## Auth flow
+## API reference
 
-- `POST /api/auth/register` — creates a user (`registered_user` or `organizer` role; `administrator` accounts must be created directly in the DB).
-- `POST /api/auth/login` — returns a JWT.
-- `GET /api/auth/me` — returns the current user (requires `Authorization: Bearer <token>`).
+All routes are under `/api`. "Auth" column: **public** = no token needed;
+**any** = any logged-in role; a specific role name = only that role (plus
+admin, where noted); **owner** = the resource's own organizer/user, or admin.
 
-Roles: `registered_user`, `organizer`, `administrator`. Guests (no token) can only access public read-only routes.
+### Auth (`/api/auth`)
+
+| Method & path | Auth | Description |
+|---|---|---|
+| `POST /register` | public | Create an account (`registered_user` or `organizer` only — `administrator` cannot self-register) |
+| `POST /login` | public | Returns `{ user, token }` |
+| `GET /me` | any | Current user's own profile |
+
+### Categories (`/api/categories`) & Venues (`/api/venues`)
+
+Identical shape for both:
+
+| Method & path | Auth | Description |
+|---|---|---|
+| `GET /` | public | List all |
+| `GET /:id` | public | Get one |
+| `POST /` | administrator | Create |
+| `PUT /:id` | administrator | Update (partial) |
+| `DELETE /:id` | administrator | Delete |
+
+### Events (`/api/events`)
+
+| Method & path | Auth | Description |
+|---|---|---|
+| `GET /` | public | List/search. Query params: `keyword`, `categoryId`, `venueId`, `dateFrom`, `dateTo`, `availableOnly=true`, `organizerId`, `status` (defaults to `active`-only; `all` returns every status) |
+| `GET /:id` | public | Get one (includes `seats_remaining`, category/venue names, organizer name/email) |
+| `POST /` | organizer, administrator | Create (creator becomes `organizer_id`) |
+| `PUT /:id` | owner | Update (partial) — also validates `maxSeats` isn't lowered below seats already booked |
+| `DELETE /:id` | owner | Delete |
+
+### Bookings (`/api/bookings`)
+
+| Method & path | Auth | Description |
+|---|---|---|
+| `POST /` | any | Book seats on an event (`{ eventId, seatsBooked }`) — race-condition-safe capacity check, see `../docs/ARCHITECTURE.md` |
+| `GET /me` | any | Caller's own booking history |
+| `GET /event/:eventId` | event's organizer, or admin | Bookings for one event |
+| `GET /` | administrator | Every booking in the system |
+| `DELETE /:id` | owner (of the booking), or admin | Cancel a booking (returns the seat) |
+
+### Users (`/api/users`) — admin-only
+
+| Method & path | Description |
+|---|---|
+| `GET /` | List every user |
+| `PUT /:id/role` | Change a user's role (the intended way to create an administrator account) |
+| `DELETE /:id` | Delete a user (blocked for your own account) |
+
+## Roles
+
+`registered_user`, `organizer`, `administrator`. Guests (no token) can only
+access public read-only routes. Full permission matrix:
+`../docs/ARCHITECTURE.md`.

@@ -6,8 +6,16 @@ function parseIntOrUndefined(v) {
   return Number.isInteger(n) ? n : undefined;
 }
 
+// For the `status` an event's row can actually hold (create/update body).
 function isValidStatus(status) {
   return status === undefined || ['active', 'cancelled', 'completed'].includes(status);
+}
+
+// For the `?status=` query filter on list() -- also accepts "all", which
+// means "don't filter by status" (used by organizer/admin dashboards).
+// Not valid as a value to set on an event itself, hence the separate check.
+function isValidStatusFilter(status) {
+  return status === undefined || status === 'all' || isValidStatus(status);
 }
 
 function isValidMaxSeats(maxSeats) {
@@ -19,7 +27,7 @@ async function list(req, res) {
   try {
     const { keyword, categoryId, venueId, dateFrom, dateTo, availableOnly, status, organizerId } = req.query;
 
-    if (!isValidStatus(status)) {
+    if (!isValidStatusFilter(status)) {
       return res.status(400).json({ error: 'Invalid status filter.' });
     }
 
@@ -106,6 +114,14 @@ async function update(req, res) {
 
     if (!isValidMaxSeats(maxSeats)) {
       return res.status(400).json({ error: 'maxSeats must be a positive integer.' });
+    }
+    // The DB has a CHECK (seats_booked <= max_seats) as a last line of
+    // defense, but catching it here first gives a clean 400 instead of a
+    // raw constraint-violation 500.
+    if (maxSeats !== undefined && maxSeats < existing.seats_booked) {
+      return res.status(400).json({
+        error: `maxSeats cannot be less than seats already booked (${existing.seats_booked}).`,
+      });
     }
     if (!isValidStatus(status)) {
       return res.status(400).json({ error: 'Invalid status.' });

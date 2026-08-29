@@ -5,6 +5,8 @@ const authRoutes = require('./routes/authRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const venueRoutes = require('./routes/venueRoutes');
 const eventRoutes = require('./routes/eventRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
+const userRoutes = require('./routes/userRoutes');
 
 const app = express();
 
@@ -18,10 +20,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/venues', venueRoutes);
 app.use('/api/events', eventRoutes);
-
-// Future routes will mount here:
-// app.use('/api/bookings', bookingRoutes);
-// app.use('/api/users', userRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/users', userRoutes);
 
 // Basic 404 + error handlers
 app.use((req, res) => res.status(404).json({ error: 'Not found.' }));

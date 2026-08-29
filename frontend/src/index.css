@@ -1,0 +1,611 @@
+:root {
+  --color-bg: #f7f7fb;
+  --color-surface: #ffffff;
+  --color-text: #1f2430;
+  --color-muted: #6b7280;
+  --color-primary: #4338ca;
+  --color-primary-hover: #3730a3;
+  --color-border: #e5e7eb;
+  --color-error: #b91c1c;
+  --radius: 8px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+/* ---------- Layout ---------- */
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.error-text {
+  color: var(--color-error);
+}
+
+.success-text {
+  color: #15803d;
+}
+
+/* ---------- Navbar ---------- */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.navbar-user {
+  color: var(--color-muted);
+}
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.link-button:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Filters ---------- */
+
+.event-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 20px 0 28px;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.event-filters input[type='text'],
+.event-filters input[type='date'],
+.event-filters select {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted);
+}
+
+.event-filters button {
+  padding: 8px 16px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.event-filters button:hover {
+  background: var(--color-primary-hover);
+}
+
+/* ---------- Event grid / cards ---------- */
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.event-card {
+  display: block;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: inherit;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.event-card:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.event-card-image {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.event-card-body {
+  padding: 14px 16px;
+}
+
+.event-card-body h3 {
+  margin: 0 0 6px;
+}
+
+.event-card-desc {
+  color: var(--color-muted);
+  font-size: 0.92rem;
+  margin: 0 0 10px;
+}
+
+.event-card-meta {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sold-out {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* ---------- Event detail ---------- */
+
+.event-detail-image {
+  width: 100%;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+
+.event-detail-meta {
+  color: var(--color-muted);
+  margin: 4px 0;
+}
+
+.event-detail-description {
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+.event-detail-actions {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.booking-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.booking-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.booking-form input {
+  width: 80px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.booking-form button {
+  padding: 9px 18px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+}
+.booking-form button:hover {
+  background: var(--color-primary-hover);
+}
+.booking-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Booking / management lists (shared by dashboards) ---------- */
+
+.booking-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.booking-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.booking-item button {
+  padding: 8px 14px;
+  background: #fff;
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.booking-item button:hover {
+  background: #fef2f2;
+}
+.booking-item button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Dashboard items (organizer/admin) ---------- */
+
+.dashboard-item {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.dashboard-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dashboard-actions button {
+  padding: 7px 12px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dashboard-actions button:hover {
+  background: var(--color-bg);
+}
+.dashboard-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dashboard-form-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin: 16px 0;
+  width: 100%;
+}
+
+.dashboard-bookings {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+.dashboard-bookings ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.status-active {
+  background: #dcfce7;
+  color: #166534;
+}
+.status-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.status-completed {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+/* ---------- Event create/edit form ---------- */
+
+.event-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 500px;
+}
+
+.event-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.event-form input,
+.event-form select,
+.event-form textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: inherit;
+}
+
+.event-form-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.event-form-row label {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.event-form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.event-form-actions button {
+  padding: 9px 16px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+}
+.event-form-actions button[type='submit'] {
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+}
+.event-form-actions button[type='submit']:hover {
+  background: var(--color-primary-hover);
+}
+.event-form-actions button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.secondary-button {
+  background: #fff;
+  border: 1px solid var(--color-border);
+}
+.secondary-button:hover {
+  background: var(--color-bg);
+}
+
+/* ---------- Admin dashboard ---------- */
+
+.admin-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 20px 0;
+  border-bottom: 1px solid var(--color-border);
+  flex-wrap: wrap;
+}
+
+.admin-tab {
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+.admin-tab:hover {
+  color: var(--color-text);
+}
+.admin-tab.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.admin-table th {
+  background: var(--color-bg);
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.admin-table select {
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.admin-table button {
+  padding: 6px 12px;
+  background: #fff;
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.admin-table button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.inline-form input {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.inline-form button {
+  padding: 8px 16px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.inline-form button:hover {
+  background: var(--color-primary-hover);
+}
+.inline-form button.secondary-button {
+  background: #fff;
+  color: var(--color-text);
+}
+
+/* ---------- Auth forms ---------- */
+
+.auth-page {
+  max-width: 400px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.auth-form input,
+.auth-form select {
+  padding: 9px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.auth-form button {
+  padding: 10px 16px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+}
+.auth-form button:hover {
+  background: var(--color-primary-hover);
+}
+.auth-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Responsive breakpoints ---------- */
+/* Most of the layout is already fluid (flex-wrap, CSS grid auto-fill), so
+   this pass only needed one explicit breakpoint: the event form's two-
+   column rows (category/venue, start/end datetime) don't have room to sit
+   side by side on a phone-width screen -- <input type="datetime-local">
+   has a fairly wide native minimum rendering width that refuses to shrink
+   enough, which was forcing the page to overflow horizontally. Confirmed
+   via document.documentElement.scrollWidth vs clientWidth across every
+   page at 1280/768/375px -- this was the only page in the app with any
+   overflow at any breakpoint. */
+@media (max-width: 600px) {
+  .event-form-row {
+    flex-direction: column;
+  }
+  /* flex-basis: 140px on the label sets a min-WIDTH in the normal
+     side-by-side layout; once the row above switches to a column, that
+     same basis becomes a min-HEIGHT instead, forcing each stacked field
+     into an oversized box. Reset it back to content-sized here. */
+  .event-form-row label {
+    flex-basis: auto;
+  }
+
+  .booking-form {
+    flex-wrap: wrap;
+  }
+}
